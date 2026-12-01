@@ -437,5 +437,29 @@
   }
   seleccionar(0);
 </script>
+<script>
+/* Pasa las UTM con que llegó el visitante a los enlaces de santaclarafarmacias.com, para que GA4 de la tienda atribuya la compra */
+(function () {
+  var KEY = "sc_utm", u = {};
+  new URLSearchParams(location.search).forEach(function (v, k) { if (k.indexOf("utm_") === 0) u[k] = v; });
+  try {
+    if (Object.keys(u).length) sessionStorage.setItem(KEY, JSON.stringify(u));
+    else u = JSON.parse(sessionStorage.getItem(KEY) || "{}");
+  } catch (e) {}
+  if (!Object.keys(u).length) return;
+  function tag(e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    try {
+      var url = new URL(a.href, location.href);
+      if (!/(^|\.)santaclarafarmacias\.com$/.test(url.hostname)) return;
+      Object.keys(u).forEach(function (k) { if (!url.searchParams.has(k)) url.searchParams.set(k, u[k]); });
+      a.href = url.toString();
+    } catch (err) {}
+  }
+  document.addEventListener("mousedown", tag, true);
+  document.addEventListener("click", tag, true);
+})();
+</script>
 </body>
 </html>
